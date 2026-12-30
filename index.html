@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#14b8a6" />
+  <meta name="description" content="Gbandjoo — Seconde main, dons et retrait en point relais au Bénin." />
+  <title>Gbandjoo — Seconde main, Dons & Retrait Relais</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./logo-gj.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #0f1417;
+      --surface: #161d22;
+      --surface-2: #1f2830;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-dark: #0f766e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --border: #2a3640;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      padding-bottom: 78px;
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(15, 20, 23, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .brand-logo { width: 32px; height: 32px; border-radius: 8px; }
+    .brand { font-weight: 900; font-size: 1.3rem; color: var(--accent); letter-spacing: -0.02em; }
+    .desktop-nav { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .desktop-nav button {
+      border: 1px solid transparent; background: transparent; color: var(--ink);
+      padding: 7px 11px; border-radius: 9px; font-weight: 600; cursor: pointer; font-size: 0.88rem;
+    }
+    .desktop-nav button.active, .desktop-nav button:hover {
+      background: rgba(20, 184, 166, 0.14); color: #5eead4; border-color: rgba(20, 184, 166, 0.35);
+    }
+    .pill { background: var(--accent); color: #06201d; font-size: 0.72rem; font-weight: 800; padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+
+    .mobile-nav {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: #12181c; border-top: 1px solid var(--border);
+      grid-template-columns: repeat(5, 1fr); padding: 6px 4px;
+    }
+    .mobile-nav button {
+      background: transparent; border: 0; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 0.72rem; font-weight: 600; padding: 6px 2px; cursor: pointer;
+    }
+    .mobile-nav button.active { color: #5eead4; }
+
+    .container { max-width: 1240px; margin: 16px auto; padding: 0 12px 40px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 14px;
+    }
+    .search-bar {
+      display: flex; gap: 8px; align-items: center;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 2px 10px; margin-bottom: 10px;
+    }
+    .search-bar input { border: 0; background: transparent; color: var(--ink); padding: 9px 4px; width: 100%; }
+    .search-bar input:focus { outline: none; }
+
+    .filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    .cat-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-top: 10px; scrollbar-width: thin; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+      padding: 6px 13px; border-radius: 999px; font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .chip.active { background: var(--accent); color: #05201d; border-color: var(--accent); }
+
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .cat-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .cat-tile {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; text-align: left; color: var(--ink); min-height: 92px;
+    }
+    .cat-tile:hover { border-color: var(--accent); }
+    .cat-tile .icon-badge {
+      width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
+      font-size: 1.35rem; background: var(--surface-2); border: 1px solid var(--border);
+    }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 9px; display: flex; flex-direction: column; gap: 6px; position: relative;
+    }
+    .banner-wrap { position: relative; border-radius: 10px; overflow: hidden; }
+    .banner-btn { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+    .thumb {
+      width: 100%; height: 190px; object-fit: cover; display: block;
+      background: #1f2937; border-radius: 10px;
+    }
+    .fav-overlay {
+      position: absolute; right: 8px; bottom: 8px;
+      background: rgba(15, 20, 23, 0.85); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 999px; padding: 4px 9px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .fav-overlay.active { background: rgba(239, 68, 68, 0.92); border-color: #fca5a5; }
+    .status-overlay {
+      position: absolute; left: 8px; top: 8px;
+      font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+    }
+    .status-overlay.vente { background: rgba(20, 184, 166, 0.92); color: #05201d; }
+    .status-overlay.don { background: rgba(245, 158, 11, 0.95); color: #1c1917; }
+    .status-overlay.vendu { background: rgba(239, 68, 68, 0.92); color: #fff; }
+
+    .title-link {
+      border: 0; background: transparent; padding: 0; text-align: left;
+      font: inherit; font-weight: 700; font-size: 0.92rem; color: var(--ink); cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .title-link:hover { color: #5eead4; }
+    .price { font-weight: 800; font-size: 0.98rem; color: #5eead4; }
+    .meta { font-size: 0.82rem; color: var(--muted); }
+
+    .gallery { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .gallery img { width: 78px; height: 78px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; }
+
+    .specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 12px 0; }
+    .spec-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 0.84rem; }
+
+    .btn {
+      background: var(--accent); color: #05201d; border: none; border-radius: 10px;
+      padding: 9px 12px; font-weight: 800; cursor: pointer; font-size: 0.88rem;
+    }
+    .btn.secondary { background: var(--surface-2); color: var(--ink); border: 1px solid var(--border); }
+    .btn.danger { background: var(--danger); color: #fff; }
+    .btn.outline { background: transparent; color: var(--ink); border: 1px solid var(--border); }
+    .btn.sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border);
+      border-radius: 10px; font: inherit; background: var(--surface-2); color: var(--ink);
+    }
+    label { display: block; font-size: 0.82rem; font-weight: 700; margin: 10px 0 4px; color: #cbd5e1; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+
+    .dropzone {
+      border: 1.5px dashed var(--accent); border-radius: 12px; padding: 18px;
+      text-align: center; background: rgba(20, 184, 166, 0.06); cursor: pointer; margin-top: 6px;
+    }
+
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .tabs button {
+      background: transparent; border: 0; border-bottom: 2px solid transparent;
+      color: var(--muted); padding: 10px; font-weight: 700; cursor: pointer;
+    }
+    .tabs button.active { color: #5eead4; border-bottom-color: var(--accent); }
+
+    .msg-row {
+      display: flex; gap: 10px; align-items: center; padding: 10px;
+      border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .msg-row:hover { background: var(--surface-2); }
+    .msg-thumb { width: 46px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+
+    .chat-box { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+    .msg { padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 0.88rem; }
+    .msg.mine { background: rgba(20, 184, 166, 0.22); border: 1px solid rgba(20, 184, 166, 0.45); align-self: flex-end; max-width: 85%; }
+
+    .relay-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-top: 12px;
+    }
+    .code { font-family: ui-monospace, monospace; background: #090d10; color: #5eead4; padding: 3px 8px; border-radius: 6px; font-weight: 800; }
+
+    .order-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+      margin-bottom: 10px; background: var(--surface-2); cursor: pointer;
+    }
+    .steps-track { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 10px; }
+    .step-pill { padding: 8px; border-radius: 8px; font-size: 0.78rem; border: 1px solid var(--border); background: var(--surface); }
+    .step-pill.done { background: rgba(20, 184, 166, 0.16); border-color: var(--accent); color: #5eead4; font-weight: 700; }
+
+    .toast {
+      position: fixed; right: 16px; bottom: 82px; z-index: 99;
+      background: #090d10; color: #fff; border: 1px solid var(--accent);
+      padding: 10px 15px; border-radius: 10px; font-weight: 600; display: none;
+    }
+
+    @media (max-width: 900px) {
+      .desktop-nav { display: none; }
+      .mobile-nav { display: grid; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .thumb { height: 165px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand-wrap" onclick="showView('accueil')">
+    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='%2314b8a6'/><stop offset='100%' stop-color='%230f766e'/></linearGradient></defs><rect width='128' height='128' rx='28' fill='url(%23g)'/><text x='64' y='82' text-anchor='middle' font-family='system-ui,Arial,sans-serif' font-size='56' font-weight='900' fill='%2305201d'>GJ</text></svg>" alt="GJ" class="brand-logo" />
+    <span class="brand">Gbandjoo</span>
+  </div>
+  <nav class="desktop-nav">
+    <button id="dnav-accueil" class="active" onclick="showView('accueil')">Accueil (<span id="count-items">0</span>)</button>
+    <button id="dnav-catalogue" onclick="showView('catalogue')">Catalogue</button>
+    <button id="dnav-vendre" onclick="showView('vendre')">Vendre / Donner</button>
+    <button id="dnav-messages" onclick="showView('messages')">Messages</button>
+    <button id="dnav-suivi" onclick="showView('suivi')">Commandes</button>
+    <button id="dnav-compte" onclick="showView('compte')">Profil <span id="compte-label" class="pill">Invité</span></button>
+  </nav>
+</header>
+
+<main class="container">
+
+  <!-- ACCUEIL -->
+  <section id="view-accueil" class="view active">
+    <div class="panel">
+      <div class="search-bar">
+        <span>🔍</span>
+        <input id="q-search" type="search" placeholder="Rechercher un article, une marque ou un membre..." oninput="renderAccueil()" />
+      </div>
+      <div class="filters-grid">
+        <select id="f-type" onchange="renderAccueil()">
+          <option value="all">Tous types</option>
+          <option value="vente">Seconde main</option>
+          <option value="don">Dons (0 FCFA)</option>
+        </select>
+        <select id="f-status" onchange="renderAccueil()">
+          <option value="disponible">Disponibles</option>
+          <option value="vendu">Vendus / Donnés</option>
+          <option value="all">Tous statuts</option>
+        </select>
+        <select id="f-city" onchange="renderAccueil()"><option value="all">Toutes villes (14)</option></select>
+        <select id="f-sort" onchange="renderAccueil()">
+          <option value="default">Tri : Pertinence</option>
+          <option value="price-asc">Prix croissant</option>
+          <option value="price-desc">Prix décroissant</option>
+          <option value="favs">Plus aimés</option>
+          <option value="distance">Proximité GPS</option>
+        </select>
+      </div>
+      <div class="cat-bar" id="cat-chips"></div>
+    </div>
+    <div class="grid" id="accueil-grid"></div>
+  </section>
+
+  <!-- CATALOGUE -->
+  <section id="view-catalogue" class="view">
+    <div class="search-bar">
+      <span>🔍</span>
+      <input id="cat-search" type="search" placeholder="Rechercher dans le catalogue..." oninput="renderCatalogue()" />
+    </div>
+    <div id="catalogue-subview" class="cat-tiles"></div>
+  </section>
+
+  <!-- FICHE DÉTAILLÉE -->
+  <section id="view-detail" class="view">
+    <button class="btn outline sm" style="margin-bottom:10px;" onclick="showView('accueil')">← Retour</button>
+    <div id="detail-content"></div>
+  </section>
+
+  <!-- VENDRE / DONNER (EXHAUSTIF & FONCTIONNEL) -->
+  <section id="view-vendre" class="view">
+    <h2 style="margin:0 0 10px;">Publier un article ou un don</h2>
+    <form class="panel" onsubmit="publishItem(event)">
+      <div class="dropzone" onclick="document.getElementById('pub-photos').click()">
+        <div style="font-weight:800;color:#5eead4;">+ Ajouter photos (jusqu'à 5)</div>
+        <div class="meta">Clique ici pour choisir tes photos depuis ton téléphone ou PC</div>
+      </div>
+      <input id="pub-photos" type="file" accept="image/*" multiple style="display:none;" onchange="previewUploadedPhotos(event)" />
+      <div class="gallery" id="pub-photo-preview"></div>
+
+      <div class="row">
+        <div><label>Titre *</label><input id="pub-title" required placeholder="Ex: Short cargo olive" /></div>
+        <div><label>Marque *</label><input id="pub-brand" required placeholder="Ex: Jack & Jones, Nike..." /></div>
+        <div><label>Catégorie *</label><select id="pub-cat"></select></div>
+        <div><label>Type *</label>
+          <select id="pub-type" onchange="togglePubPrice()">
+            <option value="vente">Seconde main</option>
+            <option value="don">Don (0 FCFA)</option>
+          </select>
+        </div>
+        <div><label>Prix (FCFA)</label><input id="pub-price" type="number" min="0" value="5000" /></div>
+        <div><label>État *</label>
+          <select id="pub-condition">
+            <option value="Neuf avec étiquette">Neuf avec étiquette</option>
+            <option value="Très bon état">Très bon état</option>
+            <option value="Bon état">Bon état</option>
+            <option value="Ancien / Vintage">Ancien / Vintage</option>
+          </select>
+        </div>
+        <div><label>Déjà porté / utilisé ? *</label>
+          <select id="pub-worn">
+            <option value="Jamais porté">Jamais porté</option>
+            <option value="Porté quelques fois">Porté quelques fois</option>
+            <option value="Régulièrement porté">Régulièrement porté</option>
+            <option value="Non applicable (objet)">Non applicable (objet)</option>
+          </select>
+        </div>
+        <div><label>Ville *</label><select id="pub-city" onchange="syncQuartierSelect()"></select></div>
+        <div><label>Quartier *</label><select id="pub-quartier"></select></div>
+      </div>
+      <label>Description *</label>
+      <textarea id="pub-desc" rows="3" required placeholder="Taille, matière, défauts éventuels, mode de remise..."></textarea>
+      <button class="btn" style="margin-top:12px;width:100%;">Mettre en ligne</button>
+    </form>
+  </section>
+
+  <!-- MESSAGES & NOTIFICATIONS -->
+  <section id="view-messages" class="view">
+    <h2 style="margin:0 0 8px;">Messages</h2>
+    <div class="panel">
+      <div class="tabs">
+        <button id="tab-msg" class="active" onclick="switchMsgTab('msg')">Messages</button>
+        <button id="tab-notif" onclick="switchMsgTab('notif')">Notifications</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <button id="filter-all-msg" class="chip active" onclick="setMsgFilter('all')">Tous</button>
+        <button id="filter-todo-msg" class="chip" onclick="setMsgFilter('todo')">Commandes : à faire</button>
+      </div>
+      <div id="messages-list"></div>
+    </div>
+  </section>
+
+  <!-- COMMANDES / SUIVI -->
+  <section id="view-suivi" class="view">
+    <h2 style="margin:0 0 8px;">Achats & Ventes</h2>
+    <div class="row">
+      <div class="panel" id="suivi-list"></div>
+      <div class="panel" id="suivi-detail"><div class="meta">Sélectionne une commande.</div></div>
+    </div>
+  </section>
+
+  <!-- PROFIL (EXHAUSTIF & FONCTIONNEL) -->
+  <section id="view-compte" class="view">
+    <div class="row">
+      <form class="panel" onsubmit="loginUser(event)">
+        <h2 style="margin-top:0;">Mon Profil (Acheteur & Vendeur)</h2>
+        <label>Nom complet *</label><input id="acc-name" required placeholder="Ex: Baudelaire" />
+        <label>Numéro Mobile Money (MTN MoMo / Moov) *</label><input id="acc-phone" required placeholder="+229 97 00 00 00" />
+        <label>Ville principale</label><select id="acc-city"></select>
+        <button class="btn" style="margin-top:12px;width:100%;">Enregistrer / Se connecter</button>
+        <button type="button" class="btn outline sm" style="margin-top:10px;width:100%;" onclick="resetDemoData()">Réinitialiser le catalogue démo (108 articles)</button>
+      </form>
+      <div class="panel" id="account-summary"></div>
+    </div>
+    <div class="panel"><h3>Mes Favoris (<span id="count-favs">0</span>)</h3><div class="grid" id="favs-grid"></div></div>
+    <div class="panel"><h3>Mes Annonces (<span id="count-my-items">0</span>)</h3><div class="grid" id="my-items-grid"></div></div>
+  </section>
+
+</main>
+
+<nav class="mobile-nav">
+  <button id="mnav-accueil" class="active" onclick="showView('accueil')"><span>🏠</span><span>Accueil</span></button>
+  <button id="mnav-catalogue" onclick="showView('catalogue')"><span>⊞</span><span>Catalogue</span></button>
+  <button id="mnav-vendre" onclick="showView('vendre')"><span>⊕</span><span>Vendre</span></button>
+  <button id="mnav-messages" onclick="showView('messages')"><span>✉</span><span>Messages</span></button>
+  <button id="mnav-compte" onclick="showView('compte')"><span>👤</span><span>Profil</span></button>
+</nav>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const CURATED_PHOTOS_15 = [
+  "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=700&q=80",
+  "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80",
+  "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=700&q=80",
+  "https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&w=700&q=80",
+  "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=700&q=80",
+  "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=700&q=80",
+  "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=700&q=80",
+  "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=700&q=80",
+  "https://images.unsplash.com/photo-1586363104862-3a5e2ab60d99?auto=format&fit=crop&w=700&q=80",
+  "https://images.unsplash.com/photo-1624222247344-550fb60583dc?auto=format&fit=crop&w=700&q=80",
+  "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80",
+  "https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=700&q=80",
+  "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=700&q=80",
+  "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=700&q=80",
+  "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=700&q=80"
+];
+
+const CITIES = [
+  { name: "Abomey-Calavi", lat: 6.4485, lng: 2.3557, quartiers: ["Arconville", "Godomey", "Akassato", "Togba", "Ouèdo", "Zogbadjè", "Hêvié"] },
+  { name: "Cotonou", lat: 6.3654, lng: 2.4183, quartiers: ["Akpakpa", "Mènontin", "Ganhi", "Cadjehoun", "Aïdjèdo", "Vèdoko"] },
+  { name: "Porto-Novo", lat: 6.4969, lng: 2.6289, quartiers: ["1er Arrondissement", "2e Arrondissement", "3e Arrondissement", "Catchi", "Ouando"] },
+  { name: "Ouidah", lat: 6.3631, lng: 2.0851, quartiers: ["Ouidah I", "Ouidah II", "Ouidah III", "Ouidah IV", "Pahou"] },
+  { name: "Grand-Popo", lat: 6.2833, lng: 1.8167, quartiers: ["Grand-Popo Centre", "Agoué", "Avloh", "Gbéhoué"] },
+  { name: "Abomey", lat: 7.1829, lng: 1.9912, quartiers: ["Agbokpa", "Djègbè", "Vidolè", "Hounli"] },
+  { name: "Bohicon", lat: 7.1783, lng: 2.0667, quartiers: ["Bohicon I", "Bohicon II", "Agongointo", "Saclo"] },
+  { name: "Parakou", lat: 9.3372, lng: 2.6303, quartiers: ["1er Arrondissement", "2e Arrondissement", "3e Arrondissement", "Guéma"] },
+  { name: "Natitingou", lat: 10.3042, lng: 1.3796, quartiers: ["Natitingou I", "Natitingou II", "Natitingou III", "Perma"] },
+  { name: "Nikki", lat: 9.9403, lng: 3.2108, quartiers: ["Nikki Centre", "Biro", "Sérékalé"] },
+  { name: "N'Dali", lat: 9.8606, lng: 2.7189, quartiers: ["N'Dali Centre", "Bori", "Ouénou"] },
+  { name: "Sèmè", lat: 6.3797, lng: 2.6308, quartiers: ["Sèmè-Kpodji", "Ekpè", "Krake"] },
+  { name: "Dassa", lat: 7.7789, lng: 2.1844, quartiers: ["Dassa I", "Dassa II", "Tré", "Paouignan"] },
+  { name: "Savalou", lat: 7.9281, lng: 1.9756, quartiers: ["Savalou-Aga", "Savalou-Agbado", "Doumè"] }
+];
+
+const SHOP_NAMES = ["Maison Sèmè Relais", "Atelier Kocou", "Boutique Zinsou", "Comptoir Agla", "Espace Dédokpo", "Galeries Mono", "Kiosque Adjara", "Shop Borgou"];
+
+function buildRelays() {
+  const list = [];
+  CITIES.forEach((city, ci) => {
+    for (let i = 0; i < 15; i++) {
+      const q = city.quartiers[i % city.quartiers.length];
+      list.push({
+        id: `REL-${ci + 1}-${i + 1}`,
+        city: city.name, quartier: q,
+        name: `${SHOP_NAMES[(ci + i) % SHOP_NAMES.length]} (${q})`,
+        hours: i % 2 === 0 ? "08h - 20h" : "07h30 - 19h30",
+        lat: city.lat + ((i % 5) - 2) * 0.005,
+        lng: city.lng + ((i % 3) - 1) * 0.005
+      });
+    }
+  });
+  return list;
+}
+
+const CATEGORIES = [
+  { id: "femme", label: "Femmes", icon: "👗", color: "#be185d", subs: ["Vêtements", "Chaussures", "Sacs", "Accessoires"],
+    products: [
+      ["Robe portefeuille wax", "Atelier Cotonou", "Très bon état", "Porté quelques fois", 9000],
+      ["Jeans taille haute délavé", "Mango", "Bon état", "Porté quelques fois", 7500],
+      ["Sac cabas cuir camel", "Polène", "Très bon état", "Porté quelques fois", 14000],
+      ["Sandales plates dorées", "Bershka", "Neuf avec étiquette", "Jamais porté", 6000],
+      ["Blouse satin ivoire", "Zara", "Très bon état", "Porté quelques fois", 5500],
+      ["Pantalon fluide noir", "H&M", "Bon état", "Régulièrement porté", 4500],
+      ["Foulard pagne tissé", "Maison Porto-Novo", "Neuf avec étiquette", "Jamais porté", 3000],
+      ["Jupe plissée midi", "Stradivarius", "Bon état", "Porté quelques fois", 5000],
+      ["Cardigan maille fine", "Uniqlo", "Très bon état", "Porté quelques fois", 6000],
+      ["Escarpins vernis noirs", "Aldo", "Bon état", "Porté quelques fois", 8500],
+      ["Kimono léger imprimé", "Créateur local", "Ancien / Vintage", "Porté quelques fois", 4000],
+      ["Lot 2 foulards", "Sans marque", "Don", "Porté quelques fois", 0]
+    ]
+  },
+  { id: "homme", label: "Hommes", icon: "🧥", color: "#0f766e", subs: ["Vêtements", "Chaussures", "Accessoires", "Sport"],
+    products: [
+      ["Jeans slim bleu brut", "Levi's", "Très bon état", "Porté quelques fois", 12000],
+      ["T-shirt homme coton épais", "Uniqlo", "Neuf avec étiquette", "Jamais porté", 4500],
+      ["Pantalon chino beige", "Zara", "Bon état", "Porté quelques fois", 8000],
+      ["Chaussure tapette cuir noir", "Artisan local", "Très bon état", "Porté quelques fois", 9500],
+      ["Air Force One noir", "Nike", "Bon état", "Régulièrement porté", 18500],
+      ["Chemise oxford bleu ciel", "Ralph Lauren", "Très bon état", "Porté quelques fois", 7500],
+      ["Veste bomber kaki", "Pull&Bear", "Bon état", "Porté quelques fois", 11000],
+      ["Short cargo olive", "Jack & Jones", "Bon état", "Porté quelques fois", 5000],
+      ["Polo maille marine", "Lacoste", "Ancien / Vintage", "Porté quelques fois", 6500],
+      ["Ceinture cuir tressé", "Massimo Dutti", "Très bon état", "Jamais porté", 3500],
+      ["Basket running grise", "Adidas", "Bon état", "Régulièrement porté", 10500],
+      ["Débardeur sport noir", "Nike", "Don", "Porté quelques fois", 0]
+    ]
+  },
+  { id: "createurs", label: "Articles de créateurs", icon: "👜", color: "#7c3aed", subs: ["Pièces uniques", "Maroquinerie", "Textiles"],
+    products: [
+      ["Veste brodée main", "Studio Danxomè", "Neuf avec étiquette", "Jamais porté", 24000],
+      ["Sac à main bogolan", "Atelier Kpé", "Très bon état", "Jamais porté", 16500],
+      ["Tunique coupe asymétrique", "Maison Adjovi", "Neuf avec étiquette", "Jamais porté", 19000],
+      ["Collier perles et laiton", "Bijoux Ouidah", "Très bon état", "Jamais porté", 7000],
+      ["Surchemise indigo teinte", "Teinturerie Lokossa", "Ancien / Vintage", "Porté quelques fois", 15000],
+      ["Cabas tissé raphia", "Collectif Calavi", "Neuf avec étiquette", "Jamais porté", 8500],
+      ["Chemise patchwork", "Atelier Bohicon", "Très bon état", "Jamais porté", 13500],
+      ["Mules brodées or", "Chausseur Ganhi", "Neuf avec étiquette", "Jamais porté", 12000],
+      ["Ceinture tissée", "Tisserands Savè", "Bon état", "Jamais porté", 4500],
+      ["Pochette soirée wax", "Couture Agla", "Très bon état", "Jamais porté", 6500],
+      ["Pantalon ample lin", "Ligne Parakou", "Neuf avec étiquette", "Jamais porté", 14500],
+      ["Échantillon tissu créateur", "Atelier local", "Don", "Jamais porté", 0]
+    ]
+  },
+  { id: "enfants", label: "Enfants", icon: "🧸", color: "#d97706", subs: ["Filles", "Garçons", "Jouets"],
+    products: [
+      ["Poupée articulée robe rose", "Barbie", "Bon état", "Non applicable (objet)", 4000],
+      ["Ensemble t-shirt et short", "Okaïdi", "Très bon état", "Porté quelques fois", 3500],
+      ["Baskets velcro bleu", "Decathlon", "Bon état", "Régulièrement porté", 5500],
+      ["Uniforme scolaire 6 ans", "Atelier local", "Bon état", "Porté quelques fois", 3000],
+      ["Pantalon jean enfant", "Vertbaudet", "Très bon état", "Porté quelques fois", 4000],
+      ["Puzzle bois animaux", "Janod", "Très bon état", "Non applicable (objet)", 4500],
+      ["Robe coton fleurie", "Kiabi", "Neuf avec étiquette", "Jamais porté", 5000],
+      ["Peluche ourson", "Doudou", "Ancien / Vintage", "Non applicable (objet)", 2000],
+      ["Sac à dos maternelle", "Disney", "Bon état", "Non applicable (objet)", 3500],
+      ["Coffret crayons couleur", "Bic", "Neuf avec étiquette", "Non applicable (objet)", 1500],
+      ["Sandales enfant", "Ipanema", "Bon état", "Porté quelques fois", 2500],
+      ["Lot bodies bébé", "Petit Bateau", "Don", "Porté quelques fois", 0]
+    ]
+  },
+  { id: "maisons", label: "Maison", icon: "🏮", color: "#0369a1", subs: ["Mobilier", "Luminaires", "Cuisine"],
+    products: [
+      ["Table basse bois massif", "Menuiserie Calavi", "Très bon état", "Non applicable (objet)", 28000],
+      ["Guéridon rond métal noir", "Déco Cotonou", "Bon état", "Non applicable (objet)", 14500],
+      ["Lampe à poser rotin", "IKEA", "Très bon état", "Non applicable (objet)", 9000],
+      ["Service 6 assiettes céramique", "Luminarc", "Neuf avec étiquette", "Non applicable (objet)", 11000],
+      ["Miroir mural cadre bois", "Maison Déco", "Bon état", "Non applicable (objet)", 13000],
+      ["Panier rangement osier", "Artisanat", "Bon état", "Non applicable (objet)", 4500],
+      ["Coussin velours moutarde", "Zara Home", "Très bon état", "Non applicable (objet)", 3500],
+      ["Bouilloire inox", "Philips", "Bon état", "Non applicable (objet)", 7500],
+      ["Nappe coton blanc", "Linvosges", "Ancien / Vintage", "Non applicable (objet)", 5000],
+      ["Étagère murale 3 niveaux", "Habitat", "Bon état", "Non applicable (objet)", 9500],
+      ["Carafe verre trempé", "Duralex", "Très bon état", "Non applicable (objet)", 2500],
+      ["Bocaux cuisine (lot 4)", "Divers", "Don", "Non applicable (objet)", 0]
+    ]
+  },
+  { id: "electroniques", label: "Électronique", icon: "📱", color: "#334155", subs: ["Téléphones", "Audio", "Accessoires"],
+    products: [
+      ["Smartphone 128 Go", "Samsung", "Très bon état", "Non applicable (objet)", 55000],
+      ["Casque audio sans fil", "JBL", "Bon état", "Non applicable (objet)", 16000],
+      ["Enceinte portable", "Anker", "Très bon état", "Non applicable (objet)", 14000],
+      ["Chargeur rapide USB-C", "Ugreen", "Neuf avec étiquette", "Non applicable (objet)", 4500],
+      ["Tablette 10 pouces", "Lenovo", "Bon état", "Non applicable (objet)", 42000],
+      ["Batterie externe 20000 mAh", "Xiaomi", "Très bon état", "Non applicable (objet)", 9500],
+      ["Clavier sans fil", "Logitech", "Bon état", "Non applicable (objet)", 7000],
+      ["Montre connectée", "Huawei", "Bon état", "Non applicable (objet)", 19500],
+      ["Webcam HD", "Logitech", "Très bon état", "Non applicable (objet)", 8500],
+      ["Câble HDMI 2m", "Belkin", "Neuf avec étiquette", "Non applicable (objet)", 2500],
+      ["Souris optique", "HP", "Ancien / Vintage", "Non applicable (objet)", 3000],
+      ["Ancien câble chargeur", "Générique", "Don", "Non applicable (objet)", 0]
+    ]
+  },
+  { id: "livres", label: "Livres et médias", icon: "📚", color: "#4d7c0f", subs: ["Romans", "Scolaire", "Musique"],
+    products: [
+      ["Roman littérature africaine", "L'Harmattan", "Très bon état", "Non applicable (objet)", 3500],
+      ["Manuel mathématiques lycée", "Hachette", "Bon état", "Non applicable (objet)", 4000],
+      ["BD aventure intégrale", "Dupuis", "Bon état", "Non applicable (objet)", 5500],
+      ["Vinyle jazz classique", "Blue Note", "Ancien / Vintage", "Non applicable (objet)", 9000],
+      ["Dictionnaire français", "Larousse", "Bon état", "Non applicable (objet)", 5000],
+      ["Essai histoire urbaine", "Karthala", "Très bon état", "Non applicable (objet)", 6500],
+      ["Coffret DVD cinéma", "Pathé", "Bon état", "Non applicable (objet)", 4500],
+      ["Livre cuisine tropicale", "Éditions Sud", "Neuf avec étiquette", "Non applicable (objet)", 7000],
+      ["Manga tome 1 à 4", "Glénat", "Bon état", "Non applicable (objet)", 6000],
+      ["Recueil de poésie", "Présence Africaine", "Très bon état", "Non applicable (objet)", 3000],
+      ["Atlas géographique", "Nathan", "Bon état", "Non applicable (objet)", 4500],
+      ["Revues culturelles (lot)", "Divers", "Don", "Non applicable (objet)", 0]
+    ]
+  },
+  { id: "loisirs", label: "Loisirs et collections", icon: "🏺", color: "#b45309", subs: ["Artisanat", "Jeux", "Instruments"],
+    products: [
+      ["Djembé bois sculpté", "Artisan Abomey", "Très bon état", "Non applicable (objet)", 22000],
+      ["Jeu d'échecs bois", "Jeux du Monde", "Bon état", "Non applicable (objet)", 8500],
+      ["Figurine collector", "Bandai", "Neuf avec étiquette", "Non applicable (objet)", 11500],
+      ["Guitare sèche débutant", "Yamaha", "Bon état", "Non applicable (objet)", 32000],
+      ["Jeu de société famille", "Asmodee", "Très bon état", "Non applicable (objet)", 7500],
+      ["Masque décoratif bois", "Sculpteur Porto-Novo", "Ancien / Vintage", "Non applicable (objet)", 15000],
+      ["Appareil photo argentique", "Canon", "Ancien / Vintage", "Non applicable (objet)", 29000],
+      ["Set cartes à jouer", "Bicycle", "Neuf avec étiquette", "Non applicable (objet)", 2500],
+      ["Boussole laiton", "Collection", "Bon état", "Non applicable (objet)", 5000],
+      ["Maquette voilier", "Revell", "Bon état", "Non applicable (objet)", 9000],
+      ["Calebasse gravée", "Artisanat", "Très bon état", "Non applicable (objet)", 6000],
+      ["Lot dés et pions", "Divers", "Don", "Non applicable (objet)", 0]
+    ]
+  },
+  { id: "sports", label: "Sport", icon: "🏓", color: "#047857", subs: ["Football", "Fitness", "Accessoires"],
+    products: [
+      ["Ballon football taille 5", "Decathlon", "Très bon état", "Non applicable (objet)", 6500],
+      ["Tapis yoga épais", "Domyos", "Bon état", "Non applicable (objet)", 5500],
+      ["Paire haltères 5 kg", "Fitness Pro", "Bon état", "Non applicable (objet)", 12000],
+      ["Sac de sport 40L", "Nike", "Très bon état", "Non applicable (objet)", 9500],
+      ["Corde à sauter vitesse", "Reebok", "Neuf avec étiquette", "Non applicable (objet)", 3000],
+      ["Maillot entraînement", "Puma", "Bon état", "Porté quelques fois", 5000],
+      ["Gourde isotherme 1L", "Stanley", "Très bon état", "Non applicable (objet)", 7000],
+      ["Protège-tibias", "Adidas", "Bon état", "Porté quelques fois", 2500],
+      ["Bandes élastiques", "Decathlon", "Neuf avec étiquette", "Non applicable (objet)", 3500],
+      ["Casquette running", "Asics", "Bon état", "Porté quelques fois", 3000],
+      ["Chronomètre sportif", "Kalemji", "Bon état", "Non applicable (objet)", 4000],
+      ["Brassard téléphone", "Divers", "Don", "Non applicable (objet)", 0]
+    ]
+  }
+];
+
+const photoCache = new Map();
+function makeCanvasPhoto(title, brand, priceFcfa, color, icon) {
+  const key = `${title}|${brand}|${priceFcfa}|${color}|${icon||""}`;
+  if (photoCache.has(key)) return photoCache.get(key);
+  const c = document.createElement("canvas");
+  c.width = 600; c.height = 440;
+  const ctx = c.getContext("2d");
+  const g = ctx.createLinearGradient(0, 0, 600, 440);
+  g.addColorStop(0, color || "#0f766e"); g.addColorStop(1, "#0f1417");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 600, 440);
+  ctx.fillStyle = "rgba(255,255,255,0.08)";
+  ctx.beginPath(); ctx.arc(510, 95, 110, 0, Math.PI * 2); ctx.fill();
+  ctx.font = "72px system-ui,sans-serif";
+  ctx.fillText(icon || "🛍️", 460, 120);
+  ctx.fillStyle = "#fff"; ctx.font = "bold 34px system-ui,sans-serif";
+  ctx.fillText(String(title).slice(0, 26), 28, 195);
+  ctx.fillStyle = "#cbd5e1"; ctx.font = "23px system-ui,sans-serif";
+  ctx.fillText(brand, 28, 240);
+  ctx.fillStyle = "#5eead4"; ctx.font = "bold 30px system-ui,sans-serif";
+  ctx.fillText(priceFcfa === 0 ? "DON • 0 FCFA" : `${Number(priceFcfa).toLocaleString("fr-FR")} FCFA`, 28, 320);
+  ctx.fillStyle = "rgba(255,255,255,0.5)"; ctx.font = "bold 18px system-ui,sans-serif";
+  ctx.fillText("GBANDJOO", 28, 405);
+  const url = c.toDataURL("image/png");
+  photoCache.set(key, url);
+  return url;
+}
+
+function buildCatalog() {
+  const list = [];
+  let idx = 1;
+  CATEGORIES.forEach((cat, cIdx) => {
+    cat.products.forEach((p, i) => {
+      const [title, brand, condition, worn, priceFcfa] = p;
+      const city = CITIES[(cIdx * 3 + i) % CITIES.length];
+      const quartier = city.quartiers[i % city.quartiers.length];
+      const seller = idx % 2 === 0 ? "baudelaire_bj" : `membre_${(idx % 18) + 1}`;
+      list.push({
+        id: `GB-${String(idx).padStart(3, "0")}`,
+        title, brand, category: cat.id, categoryLabel: cat.label,
+        sub: cat.subs[i % cat.subs.length],
+        type: priceFcfa === 0 ? "don" : "vente",
+        priceFcfa, condition, worn,
+        rating: Number((4.2 + ((idx * 3) % 8) / 10).toFixed(1)),
+        favCount: 2 + ((idx * 5) % 45),
+        status: "disponible",
+        city: city.name, quartier,
+        lat: city.lat + ((i % 4) - 1.5) * 0.005,
+        lng: city.lng + ((i % 3) - 1) * 0.005,
+        seller, color: cat.color,
+        photo: idx <= 15 ? CURATED_PHOTOS_15[idx - 1] : "",
+        photos: [],
+        desc: `${title} (${brand}) — ${condition}, ${worn.toLowerCase()}. Quartier ${quartier}, ${city.name}.`
+      });
+      idx++;
+    });
+  });
+  return list;
+}
+
+const DB = { items: "gb_v9_items", relays: "gb_v9_relays", user: "gb_v9_user", favs: "gb_v9_favs", orders: "gb_v9_orders", chats: "gb_v9_chats", gps: "gb_v9_gps" };
+function load(k, fb) { const r = localStorage.getItem(k); if (!r) { localStorage.setItem(k, JSON.stringify(fb)); return structuredClone(fb); } return JSON.parse(r); }
+function save(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+
+let items = load(DB.items, buildCatalog());
+let relays = load(DB.relays, buildRelays());
+let user = JSON.parse(localStorage.getItem(DB.user) || "null");
+let favs = load(DB.favs, []);
+let orders = load(DB.orders, []);
+let chats = load(DB.chats, {});
+let gps = JSON.parse(localStorage.getItem(DB.gps) || "null");
+let uploadedPhotos = [];
+let activeCat = "all";
+let currentDetailId = null;
+let selectedOrderId = null;
+let msgTab = "msg";
+let msgFilter = "all";
+let checkoutOpen = false;
+
+function resetDemoData() {
+  localStorage.removeItem(DB.items);
+  items = buildCatalog();
+  save(DB.items, items);
+  updateCounters();
+  renderAccueil();
+  renderAccount();
+  toast("Catalogue réinitialisé (108 articles).");
+}
+
+function getItemPhotos(it) {
+  const catObj = CATEGORIES.find(c => c.id === it.category);
+  const fb = makeCanvasPhoto(it.title, it.brand, it.priceFcfa, it.color || "#14b8a6", catObj ? catObj.icon : "🛍️");
+  if (it.photos && it.photos.length) return it.photos;
+  if (it.photo) return [it.photo, fb];
+  return [fb];
+}
+function handleImgError(img, title, brand, priceFcfa, color) {
+  if (img.dataset.fb) return;
+  img.dataset.fb = "1";
+  img.src = makeCanvasPhoto(title, brand, priceFcfa, color);
+}
+function esc(s) { return String(s || "").replace(/'/g, "&#39;").replace(/"/g, "&quot;"); }
+function formatFcfa(n) { return n === 0 ? "Don • 0 FCFA" : `${Number(n).toLocaleString("fr-FR")} FCFA`; }
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = "none", 2600); }
+
+function haversineKm(a, b, c, d) {
+  const R = 6371, dLat = (c - a) * Math.PI / 180, dLon = (d - b) * Math.PI / 180;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a * Math.PI / 180) * Math.cos(c * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+}
+
+function detectGPSForCheckout(cityName) {
+  const refresh = (coords) => {
+    gps = coords; save(DB.gps, gps);
+    const sel = document.getElementById("checkout-relay");
+    if (sel) {
+      const near = nearestRelays(cityName, 10);
+      sel.innerHTML = near.map(r => `<option value="${r.name}">${r.name} — ${distanceLabel(r.lat, r.lng) || r.city} (${r.hours})</option>`).join("");
+    }
+    toast("Points relais mis à jour selon ta position.");
+  };
+  if (!navigator.geolocation) return refresh({ lat: CITIES[0].lat, lng: CITIES[0].lng });
+  navigator.geolocation.getCurrentPosition(
+    p => refresh({ lat: p.coords.latitude, lng: p.coords.longitude }),
+    () => refresh({ lat: CITIES[0].lat, lng: CITIES[0].lng })
+  );
+}
+
+function distanceLabel(lat, lng) {
+  if (!gps) return null;
+  const d = haversineKm(gps.lat, gps.lng, lat, lng);
+  return d < 1 ? `${Math.round(d * 1000)} m` : `${d.toFixed(1)} km`;
+}
+
+function nearestRelays(cityName, limit = 10) {
+  const pool = relays.filter(r => r.city === cityName);
+  const base = pool.length ? pool : relays;
+  if (!gps) return base.slice(0, limit);
+  return [...base].sort((a, b) => haversineKm(gps.lat, gps.lng, a.lat, a.lng) - haversineKm(gps.lat, gps.lng, b.lat, b.lng)).slice(0, limit);
+}
+
+function showView(name) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(`view-${name}`).classList.add("active");
+  ["accueil", "catalogue", "vendre", "messages", "suivi", "compte"].forEach(k => {
+    document.getElementById(`dnav-${k}`)?.classList.toggle("active", k === name);
+    document.getElementById(`mnav-${k}`)?.classList.toggle("active", k === name);
+  });
+  if (name === "accueil") renderAccueil();
+  if (name === "catalogue") renderCatalogue();
+  if (name === "messages") renderMessages();
+  if (name === "suivi") renderSuivi();
+  if (name === "compte") renderAccount();
+}
+
+function initSelects() {
+  const cityOpts = CITIES.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
+  document.getElementById("f-city").innerHTML = `<option value="all">Toutes villes (14)</option>` + cityOpts;
+  document.getElementById("pub-city").innerHTML = cityOpts;
+  document.getElementById("acc-city").innerHTML = cityOpts;
+  document.getElementById("pub-cat").innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.label}</option>`).join("");
+  document.getElementById("cat-chips").innerHTML =
+    `<button class="chip active" onclick="selectCat('all',this)">Tout</button>` +
+    CATEGORIES.map(c => `<button class="chip" onclick="selectCat('${c.id}',this)">${c.label}</button>`).join("");
+  syncQuartierSelect();
+}
+
+function syncQuartierSelect() {
+  const c = CITIES.find(x => x.name === document.getElementById("pub-city").value) || CITIES[0];
+  document.getElementById("pub-quartier").innerHTML = c.quartiers.map(q => `<option value="${q}">${q}</option>`).join("");
+}
+
+function selectCat(catId, btn) {
+  activeCat = catId;
+  document.querySelectorAll("#cat-chips .chip").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderAccueil();
+}
+
+function toggleFav(id, e) {
+  if (e) e.stopPropagation();
+  const it = items.find(x => x.id === id);
+  if (favs.includes(id)) { favs = favs.filter(x => x !== id); if (it) it.favCount = Math.max(0, (it.favCount || 1) - 1); }
+  else { favs.push(id); if (it) it.favCount = (it.favCount || 0) + 1; }
+  save(DB.favs, favs); save(DB.items, items);
+  updateCounters(); renderAccueil();
+  if (currentDetailId === id && document.getElementById("view-detail").classList.contains("active")) openDetail(id, checkoutOpen);
+}
+
+function updateCounters() {
+  document.getElementById("count-items").textContent = items.length;
+  document.getElementById("count-favs").textContent = favs.length;
+  document.getElementById("compte-label").textContent = user ? user.name : "Invité";
+}
+
+function renderAccueil() {
+  const q = document.getElementById("q-search").value.trim().toLowerCase();
+  const type = document.getElementById("f-type").value;
+  const status = document.getElementById("f-status").value;
+  const city = document.getElementById("f-city").value;
+  const sort = document.getElementById("f-sort").value;
+
+  let list = items.filter(it => {
+    if (activeCat !== "all" && it.category !== activeCat) return false;
+    if (type !== "all" && it.type !== type) return false;
+    if (status !== "all" && it.status !== status) return false;
+    if (city !== "all" && it.city !== city) return false;
+    if (q && !`${it.title} ${it.brand} ${it.seller} ${it.categoryLabel}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (sort === "price-asc") list.sort((a, b) => a.priceFcfa - b.priceFcfa);
+  if (sort === "price-desc") list.sort((a, b) => b.priceFcfa - a.priceFcfa);
+  if (sort === "favs") list.sort((a, b) => (b.favCount || 0) - (a.favCount || 0));
+  if (sort === "distance" && gps) list.sort((a, b) => haversineKm(gps.lat, gps.lng, a.lat, a.lng) - haversineKm(gps.lat, gps.lng, b.lat, b.lng));
+
+  document.getElementById("accueil-grid").innerHTML = list.map(it => {
+    const isFav = favs.includes(it.id);
+    const cover = getItemPhotos(it)[0];
+    const badgeCls = it.status === "vendu" ? "vendu" : it.type;
+    const badgeTxt = it.status === "vendu" ? "Vendu" : (it.type === "don" ? "Don" : "Seconde main");
+    return `
+      <article class="card">
+        <div class="banner-wrap">
+          <button class="banner-btn" onclick="openDetail('${it.id}', false)">
+            <img class="thumb" src="${cover}" alt="${esc(it.title)}" onerror="handleImgError(this,'${esc(it.title)}','${esc(it.brand)}',${it.priceFcfa},'${it.color}')" />
+          </button>
+          <span class="status-overlay ${badgeCls}">${badgeTxt}</span>
+          <button class="fav-overlay ${isFav ? "active" : ""}" onclick="toggleFav('${it.id}', event)">♥ ${it.favCount ?? 0}</button>
+        </div>
+        <button class="title-link" onclick="openDetail('${it.id}', false)">${it.title}</button>
+        <div class="price">${formatFcfa(it.priceFcfa)}</div>
+      </article>
+    `;
+  }).join("") || `<div class="panel">Aucun article.</div>`;
+}
+
+function renderCatalogue() {
+  const q = document.getElementById("cat-search").value.trim().toLowerCase();
+  const box = document.getElementById("catalogue-subview");
+  const filtered = CATEGORIES.filter(c => c.label.toLowerCase().includes(q) || c.subs.some(s => s.toLowerCase().includes(q)));
+  box.innerHTML = filtered.map(c => `
+    <button class="cat-tile" onclick="activeCat='${c.id}';document.getElementById('f-type').value='all';showView('accueil');">
+      <div>
+        <div style="font-weight:800;font-size:1rem;">${c.label}</div>
+        <div class="meta">${c.subs.join(" • ")}</div>
+      </div>
+      <div class="icon-badge">${c.icon}</div>
+    </button>
+  `).join("");
+}
+
+function openDetail(id, openCheckout = false) {
+  const it = items.find(x => x.id === id);
+  if (!it) return;
+  currentDetailId = id;
+  checkoutOpen = openCheckout;
+  const photos = getItemPhotos(it);
+  const thread = chats[id] || [];
+  const near = nearestRelays(it.city, 10);
+
+  document.getElementById("detail-content").innerHTML = `
+    <div class="row">
+      <div class="panel">
+        <img id="detail-main-img" class="thumb" style="height:290px;" src="${photos[0]}" alt="${esc(it.title)}" onerror="handleImgError(this,'${esc(it.title)}','${esc(it.brand)}',${it.priceFcfa},'${it.color}')" />
+        <div class="gallery">${photos.map(p => `<img src="${p}" onclick="document.getElementById('detail-main-img').src='${p}'" />`).join("")}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+          <h2 style="margin:0;">${it.title}</h2>
+          <button class="fav-overlay" style="position:static;" onclick="toggleFav('${it.id}')">♥ ${it.favCount ?? 0}</button>
+        </div>
+        <div class="price" style="font-size:1.25rem;margin:6px 0;">${formatFcfa(it.priceFcfa)}</div>
+        <div class="specs">
+          <div class="spec-box"><strong>Vendeur</strong><br>${it.seller}</div>
+          <div class="spec-box"><strong>Marque</strong><br>${it.brand}</div>
+          <div class="spec-box"><strong>État</strong><br>${it.condition}</div>
+          <div class="spec-box"><strong>Porté / Usage</strong><br>${it.worn}</div>
+          <div class="spec-box"><strong>Note</strong><br>${it.rating} / 5</div>
+          <div class="spec-box"><strong>Zone</strong><br>${it.quartier}, ${it.city}</div>
+        </div>
+        <p>${it.desc}</p>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <button class="btn" ${it.status === "vendu" ? "disabled" : ""} onclick="openDetail('${it.id}', true)">
+            ${it.type === "don" ? "Réserver ce don & choisir relais" : "Acheter & choisir point relais"}
+          </button>
+          <button class="btn secondary" onclick="document.getElementById('chat-text').focus()">Négocier / Message</button>
+        </div>
+
+        ${checkoutOpen && it.status !== "vendu" ? `
+          <div class="relay-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong>Retrait en point relais (localisation)</strong>
+              <button class="btn sm outline" onclick="detectGPSForCheckout('${it.city}')">📍 Détecter ma position</button>
+            </div>
+            <label>Ville de retrait</label>
+            <select id="checkout-city" onchange="refreshCheckoutRelays()">
+              ${CITIES.map(c => `<option value="${c.name}" ${c.name === it.city ? "selected" : ""}>${c.name}</option>`).join("")}
+            </select>
+            <label>Point relais le plus proche</label>
+            <select id="checkout-relay">
+              ${near.map(r => `<option value="${r.name}">${r.name} — ${distanceLabel(r.lat, r.lng) || r.city} (${r.hours})</option>`).join("")}
+            </select>
+            <label>Mode de remise</label>
+            <select id="checkout-delivery">
+              ${it.type === "don"
+                ? `<option value="pickup">Retrait direct au relais (0 FCFA)</option><option value="courier">Coursier Gbandjoo (+1 500 FCFA)</option>`
+                : `<option value="relay">Colis relais (+500 FCFA)</option><option value="courier">Coursier partenaire (+1 500 FCFA)</option>`}
+            </select>
+            <label>Numéro Mobile Money (MTN MoMo / Moov)</label>
+            <input id="checkout-phone" value="${user ? user.phone : ""}" placeholder="+229 97 00 00 00" />
+            <button class="btn" style="margin-top:12px;width:100%;" onclick="confirmOrder('${it.id}')">
+              ${it.type === "don" ? "Confirmer le don" : "Payer en séquestre MoMo"}
+            </button>
+          </div>
+        ` : ""}
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-top:0;">Messages & Offres</h3>
+        <div class="chat-box">
+          ${thread.length ? thread.map(m => `
+            <div class="msg ${m.fromMe ? "mine" : ""}">
+              <strong>${m.author}</strong> : ${m.text}
+              ${m.offer ? `<div class="meta">Offre : <strong>${Number(m.offer).toLocaleString("fr-FR")} FCFA</strong></div>` : ""}
+            </div>
+          `).join("") : `<div class="meta">Aucun message sur cet article.</div>`}
+        </div>
+        <div class="row">
+          <input id="chat-text" placeholder="Écrire un message..." />
+          <input id="chat-offer" type="number" placeholder="Offre (FCFA)" />
+        </div>
+        <button class="btn secondary" style="margin-top:8px;width:100%;" onclick="sendMessage('${it.id}')">Envoyer</button>
+      </div>
+    </div>
+  `;
+  showView("detail");
+}
+
+function refreshCheckoutRelays() {
+  const city = document.getElementById("checkout-city")?.value;
+  const sel = document.getElementById("checkout-relay");
+  if (!city || !sel) return;
+  const near = nearestRelays(city, 10);
+  sel.innerHTML = near.map(r => `<option value="${r.name}">${r.name} — ${distanceLabel(r.lat, r.lng) || r.city} (${r.hours})</option>`).join("");
+}
+
+function sendMessage(id) {
+  const text = document.getElementById("chat-text").value.trim();
+  const offer = document.getElementById("chat-offer").value.trim();
+  if (!text && !offer) return;
+  if (!chats[id]) chats[id] = [];
+  chats[id].push({ author: user ? user.name : "Moi", fromMe: true, text: text || "Proposition de prix", offer: offer ? Number(offer) : null, time: "À l'instant" });
+  save(DB.chats, chats);
+  openDetail(id, checkoutOpen);
+  toast("Message envoyé.");
+}
+
+function confirmOrder(id) {
+  const it = items.find(x => x.id === id);
+  if (!it) return;
+  const relay = document.getElementById("checkout-relay")?.value || `${it.city} Relais`;
+  const delivery = document.getElementById("checkout-delivery")?.value || "relay";
+  const phone = document.getElementById("checkout-phone")?.value.trim() || "+229 97 00 00 00";
+  const fee = delivery === "pickup" ? 0 : (delivery === "courier" ? 1500 : 500);
+  const order = {
+    id: "CMD-" + Math.random().toString(36).slice(2, 7).toUpperCase(),
+    itemId: it.id, title: it.title, type: it.type, seller: it.seller,
+    relay, phone, totalFcfa: it.priceFcfa + fee,
+    status: "SEQUESTRE_MOMO", shipped: false, stage: 1, cancelReason: "",
+    code: String(Math.floor(100000 + Math.random() * 900000)),
+    date: new Date().toLocaleString("fr-FR")
+  };
+  orders.unshift(order); selectedOrderId = order.id;
+  save(DB.orders, orders);
+  it.status = "vendu"; save(DB.items, items);
+  toast("Commande confirmée — code retrait généré.");
+  showView("suivi");
+}
+
+function previewUploadedPhotos(ev) {
+  const files = Array.from(ev.target.files || []).slice(0, 5);
+  uploadedPhotos = [];
+  const box = document.getElementById("pub-photo-preview");
+  box.innerHTML = "";
+  files.forEach(f => {
+    const r = new FileReader();
+    r.onload = e => { uploadedPhotos.push(e.target.result); const im = document.createElement("img"); im.src = e.target.result; box.appendChild(im); };
+    r.readAsDataURL(f);
+  });
+}
+
+function togglePubPrice() {
+  const isDon = document.getElementById("pub-type").value === "don";
+  const p = document.getElementById("pub-price");
+  p.value = isDon ? 0 : 5000; p.disabled = isDon;
+}
+
+function publishItem(e) {
+  e.preventDefault();
+  const cat = CATEGORIES.find(c => c.id === document.getElementById("pub-cat").value) || CATEGORIES[0];
+  const cityName = document.getElementById("pub-city").value;
+  const city = CITIES.find(c => c.name === cityName) || CITIES[0];
+  const quartier = document.getElementById("pub-quartier").value;
+  const type = document.getElementById("pub-type").value;
+  const title = document.getElementById("pub-title").value.trim();
+  const brand = document.getElementById("pub-brand").value.trim();
+  const priceFcfa = type === "don" ? 0 : Number(document.getElementById("pub-price").value || 0);
+  const seller = user ? user.name : "moi_bj";
+
+  items.unshift({
+    id: "GB-" + Date.now().toString().slice(-5),
+    title, brand, category: cat.id, categoryLabel: cat.label, sub: cat.subs[0],
+    type, priceFcfa, condition: document.getElementById("pub-condition").value,
+    worn: document.getElementById("pub-worn").value, rating: 5.0, favCount: 0,
+    status: "disponible", city: cityName, quartier, lat: city.lat, lng: city.lng,
+    seller, color: cat.color, photo: "", photos: uploadedPhotos.length ? [...uploadedPhotos] : [],
+    desc: `${title} (${brand}) — ${document.getElementById("pub-desc").value.trim()}`
+  });
+  save(DB.items, items);
+  uploadedPhotos = []; document.getElementById("pub-photo-preview").innerHTML = "";
+  updateCounters(); e.target.reset(); syncQuartierSelect(); togglePubPrice();
+  toast("Article publié."); showView("accueil");
+}
+
+function switchMsgTab(t) {
+  msgTab = t;
+  document.getElementById("tab-msg").classList.toggle("active", t === "msg");
+  document.getElementById("tab-notif").classList.toggle("active", t === "notif");
+  renderMessages();
+}
+function setMsgFilter(f) {
+  msgFilter = f;
+  document.getElementById("filter-all-msg").classList.toggle("active", f === "all");
+  document.getElementById("filter-todo-msg").classList.toggle("active", f === "todo");
+  renderMessages();
+}
+
+function renderMessages() {
+  const box = document.getElementById("messages-list");
+  if (msgTab === "notif") {
+    box.innerHTML = orders.length
+      ? orders.map(o => `<div class="msg-row" onclick="showView('suivi')"><div style="flex:1;"><strong>${o.id}</strong><div class="meta">${o.title} • ${o.status} • Relais : ${o.relay}</div></div></div>`).join("")
+      : `<div class="meta">Aucune notification.</div>`;
+    return;
+  }
+  const entries = Object.entries(chats).filter(([id, msgs]) => {
+    if (!msgs.length) return false;
+    if (msgFilter === "todo") return orders.some(o => o.itemId === id && o.status === "SEQUESTRE_MOMO");
+    return true;
+  });
+  box.innerHTML = entries.length ? entries.map(([id, msgs]) => {
+    const it = items.find(x => x.id === id);
+    const last = msgs[msgs.length - 1];
+    return `
+      <div class="msg-row" onclick="openDetail('${id}', false)">
+        <img class="msg-thumb" src="${it ? getItemPhotos(it)[0] : ""}" />
+        <div style="flex:1;">
+          <div style="display:flex;justify-content:space-between;"><strong>${it ? it.seller : id}</strong><span class="meta">${last.time || ""}</span></div>
+          <div class="meta">${it ? it.title : ""} — ${last.text}</div>
+        </div>
+      </div>
+    `;
+  }).join("") : `<div class="meta">Aucune conversation pour le moment.</div>`;
+}
+
+function renderSuivi() {
+  const el = document.getElementById("suivi-list");
+  if (!orders.length) {
+    el.innerHTML = `<div class="meta">Aucune commande.</div>`;
+    document.getElementById("suivi-detail").innerHTML = `<div class="meta">Aucune commande sélectionnée.</div>`;
+    return;
+  }
+  if (!selectedOrderId) selectedOrderId = orders[0].id;
+  el.innerHTML = orders.map(o => `
+    <div class="order-item" onclick="selectedOrderId='${o.id}';renderSuivi();">
+      <div style="display:flex;justify-content:space-between;gap:8px;"><strong>${o.id} — ${o.title}</strong><span class="meta">${o.status}</span></div>
+      <div class="meta">Relais : ${o.relay} • ${formatFcfa(o.totalFcfa)} • Code : <span class="code">${o.code}</span></div>
+    </div>
+  `).join("");
+
+  const o = orders.find(x => x.id === selectedOrderId) || orders[0];
+  const stages = ["1. Dépôt relais", "2. Transit", "3. Arrivé relais", "4. Retiré & MoMo libéré"];
+  document.getElementById("suivi-detail").innerHTML = `
+    <h3 style="margin-top:0;">${o.id} — ${o.title}</h3>
+    <div class="meta">Point relais : ${o.relay} • MoMo : ${o.phone}</div>
+    <div class="steps-track">${stages.map((s, i) => `<div class="step-pill ${o.status !== "REMBOURSE" && o.stage >= i + 1 ? "done" : ""}">${s}</div>`).join("")}</div>
+    ${o.status === "REMBOURSE"
+      ? `<div class="relay-box"><strong>Annulée & remboursée sur MoMo.</strong><div class="meta">Motif : ${o.cancelReason}</div></div>`
+      : `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          ${o.stage < 4 ? `<button class="btn sm" onclick="advanceOrder('${o.id}')">Avancer étape</button>` : ""}
+        </div>
+        ${!o.shipped && o.stage < 2 ? `
+          <div class="relay-box">
+            <label>Annuler avant expédition & rembourser</label>
+            <input id="cancel-reason" placeholder="Motif d'annulation..." />
+            <button class="btn sm danger" style="margin-top:8px;" onclick="cancelAndRefund('${o.id}')">Annuler et rembourser</button>
+          </div>
+        ` : ""}`}
+  `;
+}
+
+function advanceOrder(id) {
+  const o = orders.find(x => x.id === id);
+  if (!o || o.status === "REMBOURSE") return;
+  if (o.stage < 4) o.stage += 1;
+  if (o.stage >= 2) o.shipped = true;
+  if (o.stage === 4) o.status = "LIBERE";
+  save(DB.orders, orders); renderSuivi(); toast("Étape mise à jour.");
+}
+
+function cancelAndRefund(id) {
+  const o = orders.find(x => x.id === id);
+  const reason = (document.getElementById("cancel-reason")?.value || "").trim();
+  if (!reason) return toast("Indique un motif.");
+  o.cancelReason = reason; o.status = "REMBOURSE";
+  const it = items.find(x => x.id === o.itemId); if (it) it.status = "disponible";
+  save(DB.orders, orders); save(DB.items, items); renderSuivi(); toast("Remboursement MoMo simulé.");
+}
+
+function loginUser(e) {
+  e.preventDefault();
+  user = {
+    name: document.getElementById("acc-name").value.trim(),
+    phone: document.getElementById("acc-phone").value.trim(),
+    city: document.getElementById("acc-city").value
+  };
+  save(DB.user, user); updateCounters(); renderAccount(); toast("Profil enregistré.");
+}
+
+function renderAccount() {
+  if (user) {
+    document.getElementById("acc-name").value = user.name;
+    document.getElementById("acc-phone").value = user.phone;
+    document.getElementById("acc-city").value = user.city;
+  }
+  document.getElementById("account-summary").innerHTML = user
+    ? `<h3 style="margin-top:0;">${user.name}</h3><div class="meta">Acheteur & Vendeur • ${user.phone} • ${user.city}</div><div class="meta" style="margin-top:8px;">Commandes : ${orders.length} • Favoris : ${favs.length}</div>`
+    : `<h3 style="margin-top:0;">Mode invité</h3><div class="meta">Enregistre ton nom et ton numéro Mobile Money pour sauvegarder ton profil acheteur & vendeur.</div>`;
+
+  const favItems = items.filter(i => favs.includes(i.id));
+  document.getElementById("favs-grid").innerHTML = favItems.length
+    ? favItems.map(i => `<div class="card"><button class="banner-btn" onclick="openDetail('${i.id}',false)"><img class="thumb" src="${getItemPhotos(i)[0]}" onerror="handleImgError(this,'${esc(i.title)}','${esc(i.brand)}',${i.priceFcfa},'${i.color}')" /></button><button class="title-link" onclick="openDetail('${i.id}',false)">${i.title}</button><div class="price">${formatFcfa(i.priceFcfa)}</div></div>`).join("")
+    : `<div class="meta">Aucun favori.</div>`;
+
+  const myName = user ? user.name : "moi_bj";
+  const myItems = items.filter(i => i.seller === myName || i.seller === "baudelaire_bj");
+  document.getElementById("count-my-items").textContent = myItems.length;
+  document.getElementById("my-items-grid").innerHTML = myItems.length
+    ? myItems.slice(0, 12).map(i => `<div class="card"><button class="banner-btn" onclick="openDetail('${i.id}',false)"><img class="thumb" src="${getItemPhotos(i)[0]}" onerror="handleImgError(this,'${esc(i.title)}','${esc(i.brand)}',${i.priceFcfa},'${i.color}')" /></button><button class="title-link" onclick="openDetail('${i.id}',false)">${i.title}</button><div class="price">${formatFcfa(i.priceFcfa)}</div></div>`).join("")
+    : `<div class="meta">Aucune annonce publiée.</div>`;
+}
+
+initSelects();
+updateCounters();
+renderAccueil();
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
